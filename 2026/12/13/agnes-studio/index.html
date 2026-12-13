@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agnes 的视频都能放了，怎么还要点下载？ | KIOCO</title>
+  <meta name="description" content="从一条视频的两根进度条，聊到断点续传时那个刻意保留的 99%。">
+  <meta name="author" content="kiocou">
+  <link rel="canonical" href="https://kiocou.github.io/2026/12/13/agnes-studio/">
+  <link rel="icon" href="/images/kioco-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/kioco.css">
+  <script src="/js/kioco.js"></script>
+</head>
+<body class="ki-page">
+  <a class="ki-jump" href="#content">跳到正文</a>
+  <header class="ki-bar">
+  <div class="ki-head header-content">
+    <a href="/" class="ki-brand left" aria-label="KIOCO 首页"><img src="/images/kioco-mark.svg" alt="" width="36" height="36">KIOCO</a>
+    <nav class="ki-nav" aria-label="主导航">
+      <a href="/">首页</a>
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+      <button class="ki-mode" type="button" aria-label="切换深色模式" aria-pressed="false" hidden>
+        <svg class="ki-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 14A9.4 9.4 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
+        <svg class="ki-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19m-14 0 1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+    </nav>
+  </div>
+  </header>
+  <main id="content" class="ki-wrap">
+    <article class="ki-story">
+      <a class="ki-kicker" href="/archives/">← 全部文章</a>
+      <h1>Agnes 的视频都能放了，怎么还要点下载？</h1>
+      <div class="ki-byline">
+        <img src="/images/kiocou.jpg" alt="" width="39" height="39">
+        <a href="/about/">kiocou</a> · <time datetime="2026-12-13">2026-12-13</time> · <a href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a>
+      </div>
+      <div class="ki-prose">
+<p>同一张分镜图，试三次运镜。第一条推得太快，第二条把杯子带出了画面，第三条总算合适。三条在 Agnes AI Studio 里都能点开看，准备把最后一条拖进剪辑软件，却在下载中心一条也找不到。</p>
+<figure class="ki-figure"><img src="/images/kioco-agnes.png" loading="lazy" width="2492" height="1364" alt="Agnes AI Studio 的下载中心，没有加入队列的作品不会在这里显示"><figcaption>Agnes AI Studio 的下载中心，没有加入队列的作品不会在这里显示。<a href="https://github.com/kiocou/AgnesAI/blob/cae4c61a774e1554ef362fc2f1a9c88e133868f8/assets/frontend_page_photos/%E4%B8%8B%E8%BD%BD.png">查看来源</a></figcaption></figure>
+<p>这时候再点一次「生成」，大概会得到第四种运镜。想把第三条留下来，得点它旁边的「下载」。</p>
+<h2>图片养成的习惯</h2>
+<p>如果你先用的是生图，这个误会很自然。<a href="https://github.com/kiocou/AgnesAI/blob/cae4c61a774e1554ef362fc2f1a9c88e133868f8/web_app.py#L405-L437">生图接口</a>拿到结果后，会逐张取回图片，给文件名加上时间、提示词片段和序号，再把地址和本地路径写进历史。即使有一张没能存下来，历史里也会给它留个位置，只是路径为空。</p>
+<p>视频这边，先回来的东西要小得多：一个任务编号。<a href="https://github.com/kiocou/AgnesAI/blob/cae4c61a774e1554ef362fc2f1a9c88e133868f8/web/src/pages/VideoPage.tsx#L114-L149">视频页</a>打开时先取任务列表，有活儿没干完，就每隔三秒问一遍进度。后端除了查内存，还会把数据库里仍在排队或运行的任务补进来。刷新页面后，原来那条任务可以接着查，不必把提示词再交一遍。</p>
+<p>等生成服务报完成，哪怕它没报具体百分比，<a href="https://github.com/kiocou/AgnesAI/blob/cae4c61a774e1554ef362fc2f1a9c88e133868f8/web_app.py#L701-L737">后端也会把进度补到 100</a>。这个数字说的是镜头生成到了哪一步，和电脑已经收到了多少字节没关系。预览有本地文件就读文件，没有也可以用返回的视频地址。</p>
+<h2>另一根进度条从零起步</h2>
+<p>打开 <a href="https://github.com/kiocou/AgnesAI/blob/cae4c61a774e1554ef362fc2f1a9c88e133868f8/database/history_db.py#L56-L88">SQLite 建表代码</a>，两张表紧挨着，都有一列叫 <code>progress</code>。上一张 <code>video_history</code> 记着提示词、模型、帧率；下一张 <code>downloads</code> 关心文件名、大小、保存路径。你给第三条视频点了下载，下面那张表才多出一行。上面写着 100，下面写着 0，两个数都对。</p>
+<p>我倒挺喜欢把选择权留在这里。试镜头时三条都值得看，剪片时只要一条。要是预览一遍就往素材目录里塞一份，回头还得挨个打开，辨认哪个杯子没出画。</p>
+<h2>有意留出来的 1%</h2>
+<p><a href="https://github.com/kiocou/AgnesAI/blob/cae4c61a774e1554ef362fc2f1a9c88e133868f8/web_app.py#L1077-L1094">下载重试</a>里有一行挺有意思。程序知道文件总大小，也找得到上次留下的 <code>.part</code> 临时文件时，按两者的大小算进度，但重新排队那一刻，算得再高也只给 99%。</p>
+<p>这个限制只管排队时的显示。真正从哪儿接着下，下载器看的是临时文件的实际长度，连这个百分比都不用读。</p>
+<p>假设临时文件已有 5 MiB，<a href="https://github.com/kiocou/AgnesAI/blob/cae4c61a774e1554ef362fc2f1a9c88e133868f8/api/download.py#L106-L180">下载器</a>会带上 <code>Range: bytes=5242880-</code>，请对方从下一个字节开始发。对方回 206，就接着写。要是对方没理会这个起点，回了 200 和整个文件呢？那就从头覆盖。否则那五兆片头会在文件里出现两遍。</p>
+<p>所以，重试后进度退回去，未必是软件忘了上次下到哪儿。遇到下载失败，我会先在下载中心点「重试」，等它显示完成，再从那条记录的保存路径去拿文件。好不容易挑中的那次运镜，可不值得重新抽一遍。</p>
+      </div>
+      <div class="ki-topic-links"><a href="/tags/Agnes%20AI%20Studio/"># Agnes AI Studio</a> <a href="/tags/Python/"># Python</a> <a href="/tags/SQLite/"># SQLite</a></div>
+      <nav class="ki-next" aria-label="相邻文章"><a class="ki-newer" href="/2026/12/13/hexo-pages-workflow/"><span>上一篇</span>改 Hexo 博客，先弄清手里是源码还是成品</a><a class="ki-older" href="/2026/12/13/media-workflow/"><span>下一篇</span>1080p 片源，4K 窗口，和消失的日期</a></nav>
+    </article>
+  </main>
+  <footer class="ki-foot ki-wrap">
+    <span>© 2020–2026 <a href="/">kiocou</a></span>
+    <span><a href="https://hexo.io/">Hexo</a> · <a href="https://github.com/XPoet/hexo-theme-keep">Keep</a></span>
+  </footer>
+</body>
+</html>

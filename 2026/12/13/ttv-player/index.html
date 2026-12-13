@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TTV 选了 MPV，怎么还在原来的窗口里播？ | KIOCO</title>
+  <meta name="description" content="从历史里点开第七集，和在首页滑到第七集，TTV 会做两个不同的决定。沿着 37 秒的观看记录，看看进度怎么跟着走。">
+  <meta name="author" content="kiocou">
+  <link rel="canonical" href="https://kiocou.github.io/2026/12/13/ttv-player/">
+  <link rel="icon" href="/images/kioco-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/kioco.css">
+  <script src="/js/kioco.js"></script>
+</head>
+<body class="ki-page">
+  <a class="ki-jump" href="#content">跳到正文</a>
+  <header class="ki-bar">
+  <div class="ki-head header-content">
+    <a href="/" class="ki-brand left" aria-label="KIOCO 首页"><img src="/images/kioco-mark.svg" alt="" width="36" height="36">KIOCO</a>
+    <nav class="ki-nav" aria-label="主导航">
+      <a href="/">首页</a>
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+      <button class="ki-mode" type="button" aria-label="切换深色模式" aria-pressed="false" hidden>
+        <svg class="ki-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 14A9.4 9.4 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
+        <svg class="ki-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19m-14 0 1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+    </nav>
+  </div>
+  </header>
+  <main id="content" class="ki-wrap">
+    <article class="ki-story">
+      <a class="ki-kicker" href="/archives/">← 全部文章</a>
+      <h1>TTV 选了 MPV，怎么还在原来的窗口里播？</h1>
+      <div class="ki-byline">
+        <img src="/images/kiocou.jpg" alt="" width="39" height="39">
+        <a href="/about/">kiocou</a> · <time datetime="2026-12-13">2026-12-13</time> · <a href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a>
+      </div>
+      <div class="ki-prose">
+<p>假设第七集看到 00:37，关掉了播放器。晚饭后打开 TTV，从历史里点一下，独立的 MPV 窗口弹出来，接着播。回到首页，往下滑，刚好又刷到这一集。这次画面就在原来的页面里，没弹窗。</p>
+<figure class="ki-figure"><img src="/images/kioco-history.png" loading="lazy" width="1440" height="920" alt="TTV 公开项目截图：从观看历史里选择「继续播放」"><figcaption>TTV 公开项目截图：从观看历史里选择「继续播放」。<a href="https://github.com/kiocou/TTV-Short-Drama/blob/b3a217a03fd66f49c53785a7faa91cf1461a8032/docs/screenshots/04-watch-history.png">查看来源</a></figcaption></figure>
+<p>同一台电脑，同一集，中间也没改过设置。要报 bug 的话，最有用的一句可能是：「我从哪儿点进去的？」</p>
+<h2>刷过去，还是坐下来看</h2>
+<p>想象一下，每往下滑一条，桌面上就弹出一个新窗口。手还搭在滚轮上，焦点已经跑了。再滚一下，到底是看下一条，还是调了音量？</p>
+<p>所以在 <a href="https://github.com/kiocou/TTV-Short-Drama-Source/blob/846d5abaa74139d96fe4806a8f6fcf4baff71912/src/services/playbackRouting.ts#L124-L162">TTV 的播放判断里</a>，首页竖屏信息流有个特例：即使已经选了 MPV、独立播放器也可用，画面仍然留在应用里。代码先看是不是信息流，过了这一关才去判断这一集有没有能交给 MPV 的播放地址。</p>
+<p>这个顺序挺要紧。假如先查地址，两件事凑在一起，界面就可能告诉你「这一集没有地址」。你换了一集有地址的，照样不弹窗。真正有用的提示应该告诉你，想用独立窗口，可以从详情页或观看历史进。</p>
+<p>至于本来就选了内置播放器的人，连这句提示都省了。每刷一条就提醒一次「正在按你的设置播放」，大概比弹窗还烦。</p>
+<h2>那 37 秒去了哪儿</h2>
+<p><a href="https://github.com/kiocou/TTV-Short-Drama-Source/blob/846d5abaa74139d96fe4806a8f6fcf4baff71912/src/components/views/HistoryView.tsx#L163-L215">历史页的续播函数</a>有个容易漏看的细节。它把第七集的编号和进度一起拿到手，试着打开 MPV 时，交出去的参数是 <code>startSeconds: position</code>。只有确认窗口启动成功，函数才会提前返回。</p>
+<p>如果这一步没成功，界面会提示，接下来调用应用里的播放器。再往下读几行，刚才那个 <code>position</code> 又出现了。换句话说，换了个地方播，仍然从历史记录里拿那 37 秒，不必再向一个没能打开的窗口打听进度。</p>
+<p>不过，进度也有不该照抄的时候。<a href="https://github.com/kiocou/TTV-Short-Drama-Source/blob/846d5abaa74139d96fe4806a8f6fcf4baff71912/src/services/playbackStart.ts#L36-L51">内置播放器的起播逻辑</a>记了一次小窗交接：一集全长 48.1 秒，传给小窗的进度是 48 秒。窗口刚拿到画面就到了片尾，接下来却没能自动换集，屏幕一直显示「正在准备画面」。</p>
+<p>再看<a href="https://github.com/kiocou/TTV-Short-Drama-Source/blob/846d5abaa74139d96fe4806a8f6fcf4baff71912/src/services/playbackStart.ts#L97-L110">起点怎么算</a>，只要已知总时长，目标位置离结尾只剩一秒或更少，就改为从头播。也就是说，刚才的 37 秒放在一集 60 秒的短剧里，会原样传过去；放在一集 38 秒的短剧里，结果就是零。代价也很直白：真有人只差最后一秒没看，下次可能得自己拖进度条。</p>
+<h2>还有一种情况，换入口也没用</h2>
+<p>按 <a href="https://github.com/kiocou/TTV-Short-Drama/blob/b3a217a03fd66f49c53785a7faa91cf1461a8032/INSTALL.md#L7-L19">v0.0.5 安装说明</a>，随包带独立 MPV 的是 Windows x64 版。Windows 11 ARM64 版和Intel 和 Apple 芯片的 Mac 版都走内置播放器。光问「你是不是 Windows」还差半句。</p>
+<p>要查开头那个问题，可以先看安装包的架构，再找一集看到一半的短剧，从历史里点开。把「有没有弹出独立窗口」和「有没有接上刚才那句台词」分开记。前一个看播放入口，后一个看交出去的进度。比录一段从头翻到尾的设置页管用得多。</p>
+      </div>
+      <div class="ki-topic-links"><a href="/tags/TTV/"># TTV</a> <a href="/tags/MPV/"># MPV</a> <a href="/tags/%E6%A1%8C%E9%9D%A2%E5%BA%94%E7%94%A8/"># 桌面应用</a></div>
+      <nav class="ki-next" aria-label="相邻文章"><a class="ki-newer" href="/2026/12/13/ttv-mpv-interpolation/"><span>上一篇</span>TTV 的 MPV 补帧开到 5X，怎么还是 60 帧？</a><a class="ki-older" href="/2026/12/13/hexo-pages-workflow/"><span>下一篇</span>改 Hexo 博客，先弄清手里是源码还是成品</a></nav>
+    </article>
+  </main>
+  <footer class="ki-foot ki-wrap">
+    <span>© 2020–2026 <a href="/">kiocou</a></span>
+    <span><a href="https://hexo.io/">Hexo</a> · <a href="https://github.com/XPoet/hexo-theme-keep">Keep</a></span>
+  </footer>
+</body>
+</html>

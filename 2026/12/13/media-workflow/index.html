@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1080p 片源，4K 窗口，和消失的日期 | KIOCO</title>
+  <meta name="description" content="一段老录像，左下角刚好印着拍摄日期。拿它试试光鸭云盘 MPV 插件的 F5 菜单，就能看出换片源、改窗口和裁画面各自动了哪里。">
+  <meta name="author" content="kiocou">
+  <link rel="canonical" href="https://kiocou.github.io/2026/12/13/media-workflow/">
+  <link rel="icon" href="/images/kioco-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/kioco.css">
+  <script src="/js/kioco.js"></script>
+</head>
+<body class="ki-page">
+  <a class="ki-jump" href="#content">跳到正文</a>
+  <header class="ki-bar">
+  <div class="ki-head header-content">
+    <a href="/" class="ki-brand left" aria-label="KIOCO 首页"><img src="/images/kioco-mark.svg" alt="" width="36" height="36">KIOCO</a>
+    <nav class="ki-nav" aria-label="主导航">
+      <a href="/">首页</a>
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+      <button class="ki-mode" type="button" aria-label="切换深色模式" aria-pressed="false" hidden>
+        <svg class="ki-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 14A9.4 9.4 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
+        <svg class="ki-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19m-14 0 1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+    </nav>
+  </div>
+  </header>
+  <main id="content" class="ki-wrap">
+    <article class="ki-story">
+      <a class="ki-kicker" href="/archives/">← 全部文章</a>
+      <h1>1080p 片源，4K 窗口，和消失的日期</h1>
+      <div class="ki-byline">
+        <img src="/images/kiocou.jpg" alt="" width="39" height="39">
+        <a href="/about/">kiocou</a> · <time datetime="2026-12-13">2026-12-13</time> · <a href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a>
+      </div>
+      <div class="ki-prose">
+<p>找一段老录像，最好是 4:3 的，左下角印着一串橙黄色的拍摄日期。要是画面里正好有一只圆挂钟，那就更合适了。</p>
+<figure class="ki-figure"><img src="/images/kioco-aspect.png" loading="lazy" width="1062" height="546" alt="光鸭云盘 MPV 插件源码第 116–133 行：分辨率和画面比例是两组独立的预设"><figcaption>光鸭云盘 MPV 插件源码第 116–133 行：分辨率和画面比例是两组独立的预设。<a href="https://github.com/kiocou/guangyapan-mpv-plugin/blob/98f7ade557688c617cb7958bb3aac8933106602c/src/runtime/guangyapan-mpv.lua#L116-L133">查看来源</a></figcaption></figure>
+<p>这两样东西比风景片好用。日期能看出画面有没有被裁掉，挂钟能看出人脸是不是也跟着被拉宽了。</p>
+<h2>先把黑边去掉试试</h2>
+<p>假设这段录像按 1440 × 1080 显示，像素是正方形。放进 1920 × 1080 的播放区域，高度正好，横向还空着 480 像素。画面居中，左右各留 240 像素黑边。</p>
+<p>在光鸭云盘的 MPV 插件里按 <code>F5</code>，往下找到「画面比例」。有两个选项都能让这两条黑边消失：</p>
+<ul>
+<li><strong>16:9 宽屏</strong>。把原来 4:3 的画面按 16:9 显示，横向宽了三分之一。日期还在，圆钟变椭圆。</li>
+<li><strong>铺满裁剪</strong>。保留比例，把宽度从 1440 放大到 1920，高度也跟着变成 1440。窗口只能装下 1080，居中裁掉上面 180、下面 180。钟是圆的，靠近底边的日期没了。</li>
+</ul>
+<p>如果那串日期是拍摄时就录进画面的，去字幕菜单里把位置往上调也没用。它和旁边的沙发一样，都是录像的一部分。切回「原始比例」，黑边和日期就一起回来了。</p>
+<p><a href="https://github.com/kiocou/guangyapan-mpv-plugin/blob/98f7ade557688c617cb7958bb3aac8933106602c/src/runtime/guangyapan-mpv.lua#L127-L156">这几档预设的写法</a>也很直观：强制宽屏会改视频的显示比例；铺满那一档撤掉了比例覆盖，单独把 <code>panscan</code> 设为 1。</p>
+<h2>怎么还有个 4K 可选</h2>
+<p>回到菜单顶上，有时「云端片源清晰度」旁边明明写着「服务端单流」，往下却能一路选到 4K。把两份清单的来路放在一起看就明白了。</p>
+<p>上面这份跟着文件走，服务端给几档，菜单就列几档。下面那份是插件自己写好的<a href="https://github.com/kiocou/guangyapan-mpv-plugin/blob/98f7ade557688c617cb7958bb3aac8933106602c/src/runtime/guangyapan-mpv.lua#L116-L125">窗口尺寸表</a>，换一段录像，表也不变。选中 4K，插件向 MPV 请求一个 3840 × 2160 的窗口。拿一段 1920 × 1080 的宽屏视频来填这个窗口，宽和高各翻一倍，显示面积变成四倍。播放器要算出更多像素填进去，收到的仍然是那一份视频。原来日期里糊成一团的「3」和「8」，放大以后很可能还是分不清。</p>
+<p>还有个小细节。如果刚才在全屏看，手动选窗口尺寸会先退出全屏。想在大屏幕上看满屏的录像，直接全屏就够了，不必先把窗口调到跟屏幕一样大。</p>
+<h2>真换片源时，播放器会多记一个数</h2>
+<p>拿一段有多个清晰度可选的录像，播到 02:13 再切档。插件会先记下当前播放时间，也就是 133 秒。切换请求成功后，它会重新打开播放列表里的同一项，等新文件加载完，再<a href="https://github.com/kiocou/guangyapan-mpv-plugin/blob/98f7ade557688c617cb7958bb3aac8933106602c/src/runtime/guangyapan-mpv.lua#L1174-L1187">跳回刚才记下的位置</a>。<a href="https://github.com/kiocou/guangyapan-mpv-plugin/blob/98f7ade557688c617cb7958bb3aac8933106602c/src/runtime/guangyapan-mpv.lua#L367-L405">改窗口大小</a>则用不着重开这段录像。</p>
+<p>要比较两档片源到底差在哪儿，固定窗口，保留原始比例，来回看同一秒。试着读出左下角那串日期。要是换了两档还读不清，至少可以确定，这回不是把字裁出去了。</p>
+      </div>
+      <div class="ki-topic-links"><a href="/tags/MPV/"># MPV</a> <a href="/tags/%E5%85%89%E9%B8%AD%E4%BA%91%E7%9B%98/"># 光鸭云盘</a> <a href="/tags/%E8%A7%86%E9%A2%91%E6%92%AD%E6%94%BE/"># 视频播放</a></div>
+      <nav class="ki-next" aria-label="相邻文章"><a class="ki-newer" href="/2026/12/13/agnes-studio/"><span>上一篇</span>Agnes 的视频都能放了，怎么还要点下载？</a><a class="ki-older" href="/2026/12/13/local-tools/"><span>下一篇</span>装的是 NCode，怎么还在读 .zcode？</a></nav>
+    </article>
+  </main>
+  <footer class="ki-foot ki-wrap">
+    <span>© 2020–2026 <a href="/">kiocou</a></span>
+    <span><a href="https://hexo.io/">Hexo</a> · <a href="https://github.com/XPoet/hexo-theme-keep">Keep</a></span>
+  </footer>
+</body>
+</html>

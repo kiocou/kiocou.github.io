@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TTV 的 MPV 补帧开到 5X，怎么还是 60 帧？ | KIOCO</title>
+  <meta name="description" content="24 fps 的视频开 5X，为什么输出只有 60 fps？从 libmpv 交给显卡的两帧画面讲起，看 TTV 如何估计运动、合成中间帧，再按屏幕刷新率安排输出。">
+  <meta name="author" content="kiocou">
+  <link rel="canonical" href="https://kiocou.github.io/2026/12/13/ttv-mpv-interpolation/">
+  <link rel="icon" href="/images/kioco-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/kioco.css">
+  <script src="/js/kioco.js"></script>
+</head>
+<body class="ki-page">
+  <a class="ki-jump" href="#content">跳到正文</a>
+  <header class="ki-bar">
+  <div class="ki-head header-content">
+    <a href="/" class="ki-brand left" aria-label="KIOCO 首页"><img src="/images/kioco-mark.svg" alt="" width="36" height="36">KIOCO</a>
+    <nav class="ki-nav" aria-label="主导航">
+      <a href="/">首页</a>
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+      <button class="ki-mode" type="button" aria-label="切换深色模式" aria-pressed="false" hidden>
+        <svg class="ki-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 14A9.4 9.4 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
+        <svg class="ki-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19m-14 0 1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+    </nav>
+  </div>
+  </header>
+  <main id="content" class="ki-wrap">
+    <article class="ki-story">
+      <a class="ki-kicker" href="/archives/">← 全部文章</a>
+      <h1>TTV 的 MPV 补帧开到 5X，怎么还是 60 帧？</h1>
+      <div class="ki-byline">
+        <img src="/images/kiocou.jpg" alt="" width="39" height="39">
+        <a href="/about/">kiocou</a> · <time datetime="2026-12-13">2026-12-13</time> · <a href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a>
+      </div>
+      <div class="ki-prose">
+<p>一段 24 fps 的视频，正常速度播放，TTV 独立 MPV 播放器里的「补帧」从 3X 调到 5X，按 <code>I</code> 看输出，怎么还在 60 fps 左右？</p>
+<p>如果屏幕当前工作在 60 Hz，换更快的显卡也不会把目标抬到 120 fps。这里有三个数：片源每秒提供多少帧，播放器打算每秒交多少帧，最后实际交了多少帧。控制栏上的 5X 只参与第二个数的计算。</p>
+<p>按 <a href="https://github.com/kiocou/TTV-Short-Drama/blob/b3a217a03fd66f49c53785a7faa91cf1461a8032/INSTALL.md#L7-L22">v0.0.5 的安装说明</a>，独立播放器随 Windows x64 版提供，Windows ARM64 和 macOS 版使用内置播放器。光流补帧支持主流 DX11 核显和独显。RTX VSR 则处理单帧放大时的画质，跟补帧分开控制。</p>
+<figure class="ki-figure"><img src="/images/kioco-ttv.png" loading="lazy" width="1024" height="634" alt="TTV 独立 MPV 播放器。控制栏里的 5X 是补帧档位，不是五倍速"><figcaption>TTV 独立 MPV 播放器。控制栏里的 5X 是补帧档位，不是五倍速。<a href="https://github.com/kiocou/TTV-Short-Drama/blob/b3a217a03fd66f49c53785a7faa91cf1461a8032/docs/screenshots/08-native-mpv-player.png">查看来源</a></figcaption></figure>
+<h2>中间那一帧从哪来</h2>
+<blockquote>
+<p>libmpv 解码 → GPU 估计双向光流 → 按目标时刻合成画面 → 提交显示</p>
+</blockquote>
+<p><strong>先找位移。</strong> 连续播放时，每当 libmpv 交来一帧新画面，TTV 就把它和<a href="https://github.com/kiocou/TTV-Short-Drama-Source/blob/846d5abaa74139d96fe4806a8f6fcf4baff71912/src-tauri/ttv-player/src/interp.rs#L923-L972">上一帧配成一对</a>。光流描述的是画面各处从上一帧到下一帧分别往哪儿移、移了多远。显卡先在小图上找大致位移，再逐级放大、修正，前后共<a href="https://github.com/kiocou/TTV-Short-Drama-Source/blob/846d5abaa74139d96fe4806a8f6fcf4baff71912/src-tauri/ttv-player/src/interp.rs#L1118-L1226">四个层级</a>。这就是项目说明里的「四级光流」，跟菜单里的 4X 没关系。</p>
+<p><strong>再查遮挡。</strong> 假设镜头横移，一根细栏杆向左移动了 10 个像素。从前一帧的栏杆位置往左找 10 个像素，再从后一帧沿反向光流找回来，应该回到原处。要是有人恰好挡住栏杆，往回找可能落到了衣袖上。TTV 拿<a href="https://github.com/kiocou/TTV-Short-Drama-Source/blob/846d5abaa74139d96fe4806a8f6fcf4baff71912/src-tauri/ttv-player/shaders/FlowFilterOcc.hlsl#L183-L205">往返误差和画面颜色差异</a>判断这次匹配有多可靠。</p>
+<p><strong>最后取色。</strong> 假设匀速移动，要补正中间那一帧，栏杆应该左移 5 个像素。把原图各按一半亮度直接相加，会得到两根半透明的栏杆。显卡沿估计出的运动轨迹，从前后两帧<a href="https://github.com/kiocou/TTV-Short-Drama-Source/blob/846d5abaa74139d96fe4806a8f6fcf4baff71912/src-tauri/ttv-player/shaders/SynthSubpixel.hlsl#L54-L127">取出对齐后的颜色再混合</a>。匹配不可靠的区域会减少位移修正，判断失误时仍可能看见重影。如果<a href="https://github.com/kiocou/TTV-Short-Drama-Source/blob/846d5abaa74139d96fe4806a8f6fcf4baff71912/src-tauri/ttv-player/shaders/SynthSubpixel.hlsl#L24-L50">检测到镜头切换</a>，就直接用新画面。</p>
+<h2>从 24 到 60，不能每次都补一样多</h2>
+<p><a href="https://github.com/kiocou/TTV-Short-Drama-Source/blob/846d5abaa74139d96fe4806a8f6fcf4baff71912/src-tauri/ttv-player/assets/hud.html#L2043-L2061">控制栏</a>有 2X、3X、4X、5X 四档。下面的「自动、真人、漫剧、动漫」切换光流参数，例如判断切镜的阈值，不改播放速度。</p>
+<p>还拿开头的片源算。正常速度下，2X 的目标是每秒 48 帧；3X 算出来是 72，已经超过 60 Hz，播放器就<a href="https://github.com/kiocou/TTV-Short-Drama-Source/blob/846d5abaa74139d96fe4806a8f6fcf4baff71912/src-tauri/ttv-player/src/render.rs#L315-L347">把目标限制在 60</a>。再往上调两档也一样。换到 120 Hz 屏幕，5X 才能把目标设到每秒 120 帧。</p>
+<p>这里有个细节：60 除以 24 等于 2.5。原始帧间隔约 41.7 毫秒，输出间隔约 16.7 毫秒，两个节拍并不整齐。TTV 用高精度时钟<a href="https://github.com/kiocou/TTV-Short-Drama-Source/blob/846d5abaa74139d96fe4806a8f6fcf4baff71912/src-tauri/ttv-player/src/render.rs#L767-L794">安排下一次提交</a>，结合相邻源帧的到达间隔，估算<a href="https://github.com/kiocou/TTV-Short-Drama-Source/blob/846d5abaa74139d96fe4806a8f6fcf4baff71912/src-tauri/ttv-player/src/render.rs#L642-L688">这次输出落在两帧之间的哪个位置</a>。落在四成处，那根移动 10 个像素的栏杆就该左移约 4 个像素。换到 120 fps，每次提交只隔约 8.3 毫秒，留给显卡的时间也就少了一半。如果显卡跟不上，实际输出就会低于目标。</p>
+<h2>怎么判断补帧有没有效果</h2>
+<p>按 <code>I</code> 看「播放实时指标」。其中的「输出帧率」是播放器<a href="https://github.com/kiocou/TTV-Short-Drama-Source/blob/846d5abaa74139d96fe4806a8f6fcf4baff71912/src-tauri/ttv-player/src/render.rs#L693-L755">每隔约半秒统计的画面提交频率</a>。合成失败时，播放器可以退回 MPV 交来的画面，这次提交照样计数。因此面板显示 60 fps，不能据此认定这一秒多出了 36 张不同的画面。</p>
+<p>挑几秒横移镜头，开头按 <code>[</code>，结尾按 <code>]</code>，用<a href="https://github.com/kiocou/TTV-Short-Drama-Source/blob/846d5abaa74139d96fe4806a8f6fcf4baff71912/src-tauri/ttv-player/assets/hud.html#L4137-L4151">区间循环和补帧开关</a>做对比：保持播放速度、窗口大小不变，按 <code>B</code> 切换补帧，先看背景移动是否均匀，再看人物轮廓有没有重影。再按一次 <code>]</code> 退出循环。</p>
+<p>如果想截一张中间帧分析，别用播放器自带的 <code>S</code> 键。<a href="https://github.com/kiocou/TTV-Short-Drama-Source/blob/846d5abaa74139d96fe4806a8f6fcf4baff71912/src-tauri/ttv-player/src/render.rs#L632-L695">截图在合成之前取图</a>，保存的是送进补帧流程的画面。播放时看见的那道重影，可能根本不在这张截图里。</p>
+      </div>
+      <div class="ki-topic-links"><a href="/tags/TTV/"># TTV</a> <a href="/tags/MPV/"># MPV</a> <a href="/tags/%E5%85%89%E6%B5%81%E8%A1%A5%E5%B8%A7/"># 光流补帧</a></div>
+      <nav class="ki-next" aria-label="相邻文章"><a class="ki-older" href="/2026/12/13/ttv-player/"><span>下一篇</span>TTV 选了 MPV，怎么还在原来的窗口里播？</a></nav>
+    </article>
+  </main>
+  <footer class="ki-foot ki-wrap">
+    <span>© 2020–2026 <a href="/">kiocou</a></span>
+    <span><a href="https://hexo.io/">Hexo</a> · <a href="https://github.com/XPoet/hexo-theme-keep">Keep</a></span>
+  </footer>
+</body>
+</html>

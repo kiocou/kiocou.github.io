@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>改 Hexo 博客，先弄清手里是源码还是成品 | KIOCO</title>
+  <meta name="description" content="从 KIOCO 的公开仓库拆解 Hexo 源码、静态成品和不该变动的旧链接。">
+  <meta name="author" content="kiocou">
+  <link rel="canonical" href="https://kiocou.github.io/2026/12/13/hexo-pages-workflow/">
+  <link rel="icon" href="/images/kioco-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/kioco.css">
+  <script src="/js/kioco.js"></script>
+</head>
+<body class="ki-page">
+  <a class="ki-jump" href="#content">跳到正文</a>
+  <header class="ki-bar">
+  <div class="ki-head header-content">
+    <a href="/" class="ki-brand left" aria-label="KIOCO 首页"><img src="/images/kioco-mark.svg" alt="" width="36" height="36">KIOCO</a>
+    <nav class="ki-nav" aria-label="主导航">
+      <a href="/">首页</a>
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+      <button class="ki-mode" type="button" aria-label="切换深色模式" aria-pressed="false" hidden>
+        <svg class="ki-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 14A9.4 9.4 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
+        <svg class="ki-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19m-14 0 1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+    </nav>
+  </div>
+  </header>
+  <main id="content" class="ki-wrap">
+    <article class="ki-story">
+      <a class="ki-kicker" href="/archives/">← 全部文章</a>
+      <h1>改 Hexo 博客，先弄清手里是源码还是成品</h1>
+      <div class="ki-byline">
+        <img src="/images/kiocou.jpg" alt="" width="39" height="39">
+        <a href="/about/">kiocou</a> · <time datetime="2026-12-13">2026-12-13</time> · <a href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a>
+      </div>
+      <div class="ki-prose">
+<h2>首页在，主题源码不一定在</h2>
+<p>打开 <a href="https://github.com/kiocou/kiocou.github.io">KIOCO 的公开仓库</a>，根目录就有 <code>index.html</code>，旁边是 <code>css/</code>、<code>js/</code>、<code>archives/</code> 和按年月日分目录的文章。首页的生成标记写着 Hexo 8.1.1，脚本里的主题配置指向 Keep。单看这些文件，能知道页面是怎么被浏览器加载的，却找不到根目录下的 <code>source/_posts/</code>、<code>themes/</code> 或用来重建整站的 <code>_config.yml</code>。这份仓库看起来更像已经烤好的面包：能切片、能摆盘，不能从成品直接倒回面团。</p>
+<figure class="ki-figure"><img src="/images/kioco-before.jpg" loading="lazy" width="1066" height="728" alt="改版前的 KIOCO 首页，取自原站静态文件的浏览器截图"><figcaption>改版前的 KIOCO 首页，取自原站静态文件的浏览器截图。<a href="https://github.com/kiocou/kiocou.github.io/blob/3d124c8a64072ea91ba83d49b4f08f31d071c625/index.html">查看来源</a></figcaption></figure>
+<p>这不是 GitHub Pages 的缺陷。Pages 本来就能托管生成好的静态文件，访客访问时也不需要启动 Hexo。问题出在维护习惯：如果下一轮还会从另一份 Hexo 工程重新生成站点，直接写在生成页面里的局部修改，可能随着一次部署一起被覆盖。</p>
+<h2>换版式，先把三个旧地址钉住</h2>
+<p>拿 KIOCO 举例，Wusic 和 Xalgorix 的文章地址带着 <code>/2026/05/19/</code>，Hello World 在 <code>/2026/04/12/</code>。日期和 slug 看起来不起眼，外部收藏、聊天里的转发和站内归档靠的就是它们。首页的卡片可以换，文章也可以换字体和行宽，但没有必要连这些地址一起改。对只有几篇文章的博客，发布前挨个打开旧链接，一次就能查完，比等到有人遇到 404 再找原因轻松。</p>
+<p>改样式也有个省事做法：单独放一个覆盖样式表，让它在原主题样式后加载，先改导航、卡片和文章阅读宽度。原来的文章 HTML 留着，旧主题仍然在。出了问题，可以先撤回新样式恢复显示。可要是以后打算连续更新文章，就不能只靠手改首页；文章页、归档页和标签页得从同一份文章索引生成，少更新一处都会留下不一致。</p>
+<h2>给下一次发布留条能走的路</h2>
+<p>如果能找到原来的 Hexo 工程，后续文章、头像和主题修改都应该回到源码里，生成产物只负责发布。按 <a href="https://hexo.io/docs/commands.html">Hexo 的命令说明</a>，可以先用 <code>hexo server</code> 在本机看效果，再用 <code>hexo generate</code> 生成文件。只有产物时，也可以先做一版可撤回的小改造，但最好把新文章的 Markdown 和生成步骤另外保存，别把日后唯一可编辑的副本变成一堆手写 HTML。</p>
+<p>发布前我会检查手机上能不能单手找到文章、深浅色的文字是否都清楚，以及首页、归档和旧文章能否互相走通。改版值不值，最后不看加了多少装饰，就看读者能不能更快找到东西，下一篇还能不能顺手发出来。</p>
+<p>参考：<a href="https://github.com/kiocou/kiocou.github.io">KIOCO 的发布仓库</a> · <a href="https://hexo.io/docs/commands.html">Hexo 命令</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages">GitHub Pages 说明</a></p>
+      </div>
+      <div class="ki-topic-links"><a href="/tags/Hexo/"># Hexo</a> <a href="/tags/GitHub%20Pages/"># GitHub Pages</a></div>
+      <nav class="ki-next" aria-label="相邻文章"><a class="ki-newer" href="/2026/12/13/ttv-player/"><span>上一篇</span>TTV 选了 MPV，怎么还在原来的窗口里播？</a><a class="ki-older" href="/2026/12/13/agnes-studio/"><span>下一篇</span>Agnes 的视频都能放了，怎么还要点下载？</a></nav>
+    </article>
+  </main>
+  <footer class="ki-foot ki-wrap">
+    <span>© 2020–2026 <a href="/">kiocou</a></span>
+    <span><a href="https://hexo.io/">Hexo</a> · <a href="https://github.com/XPoet/hexo-theme-keep">Keep</a></span>
+  </footer>
+</body>
+</html>

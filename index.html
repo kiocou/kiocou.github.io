@@ -1,539 +1,152 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-    <meta name="keywords" content="Hexo Theme Keep">
-    <meta name="description" content="Hexo Theme Keep">
-    <meta name="author" content="kiocou">
-    
-    <title>
-        
-        KIOCO
-    </title>
-    
-<link rel="stylesheet" href="/css/style.css">
-
-    
-        <link rel="shortcut icon" href="/images/logo.svg">
-    
-    
-<link rel="stylesheet" href="/font/css/fontawesome.min.css">
-
-    
-<link rel="stylesheet" href="/font/css/regular.min.css">
-
-    
-<link rel="stylesheet" href="/font/css/solid.min.css">
-
-    
-<link rel="stylesheet" href="/font/css/brands.min.css">
-
-    
-        
-            
-        
-            
-                
-<link rel="stylesheet" href="/css/glassmorphism.css">
-
-            
-        
-            
-                
-<link rel="stylesheet" href="/css/lanyard-first-screen.css">
-
-            
-        
-            
-                
-<link rel="stylesheet" href="/css/prism-background.css">
-
-            
-        
-        
-            <script src="/js/libs/three.min.js" defer></script>
-        
-    
-    <script class="keep-theme-configurations">
-    const KEEP = window.KEEP || {}
-    window.KEEP = KEEP
-    KEEP.hexo_config = {"hostname":"kiocou.github.io","root":"/","language":"zh-CN"}
-    KEEP.theme_config = {"base_info":{"primary_color":"#0066cc","title":"KIOCO","author":"kiocou","avatar":"/images/avatar.svg","logo":"/images/logo.svg","favicon":"/images/logo.svg"},"menu":{"home":"/","archives":"/archives","about":"/about"},"first_screen":{"enable":false,"background_img":"/images/bg.svg","background_img_dark":"/images/bg.svg","description":"Keep writing and Keep loving.","hitokoto":false},"social_contact":{"enable":false,"links":{"github":null,"weixin":null,"qq":null,"weibo":null,"zhihu":null,"twitter":null,"x":null,"facebook":null,"email":null}},"scroll":{"progress_bar":false,"percent":false,"hide_header":true},"home":{"announcement":null,"category":false,"tag":false,"post_datetime":"updated"},"post":{"author_badge":{"enable":true,"level_badge":true,"custom_badge":["One","Two","Three"]},"word_count":{"wordcount":false,"min2read":false},"datetime_format":"YYYY-MM-DD HH:mm:ss","copyright_info":false,"share":false,"reward":{"enable":false,"img_link":null,"text":null,"icon":null}},"code_block":{"tools":{"enable":true,"style":"mac"},"highlight_theme":"obsidian"},"toc":{"enable":true,"number":false,"expand_all":false,"init_open":true,"layout":"right"},"website_count":{"busuanzi_count":{"enable":false,"site_uv":false,"site_pv":false,"page_pv":false}},"local_search":{"enable":false,"preload":false},"comment":{"enable":false,"use":"valine","valine":{"appid":null,"appkey":null,"server_urls":null,"placeholder":null},"gitalk":{"github_id":null,"github_admins":null,"repository":null,"client_id":null,"client_secret":null,"proxy":null},"twikoo":{"env_id":null,"region":null,"version":"1.6.39"},"waline":{"server_url":null,"reaction":false,"version":"3.3.2"},"giscus":{"repo":null,"repo_id":null,"category":"Announcements","category_id":null,"reactions_enabled":false},"artalk":{"server":null},"disqus":{"shortname":null}},"rss":{"enable":false},"lazyload":{"enable":false},"cdn":{"enable":false,"provider":"cdnjs"},"pjax":{"enable":false},"footer":{"since":2020,"word_count":false,"site_deploy":{"enable":false,"provider":"github","url":null},"record":{"enable":false,"list":[{"code":null,"link":null}]}},"inject":{"enable":true,"css":[null,"/css/glassmorphism.css","/css/lanyard-first-screen.css","/css/prism-background.css"],"js":[null,"/js/libs/lanyard-first-screen.js","/js/prism-background.js","/js/glass-surface.js"],"head":["<script src=\"/js/libs/three.min.js\" defer><\/script>"]},"root":"","source_data":{},"version":"4.2.5"}
-    KEEP.language_ago = {"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"}
-    KEEP.language_code_block = {"copy":"复制代码","copied":"已复制","fold":"折叠代码块","folded":"已折叠"}
-    KEEP.language_copy_copyright = {"copy":"复制版权信息","copied":"已复制","title":"原文标题","author":"原文作者","link":"原文链接"}
-  </script>
-<meta name="generator" content="Hexo 8.1.1"></head>
-
-<body>
-
-<div class="progress-bar-container">
-    
-
-    
-</div>
-
-
-
-<main class="page-container border-box">
-    <!-- home first screen  -->
-    
-
-    <!-- page content -->
-    <div class="page-main-content border-box is-home">
-        <div class="page-main-content-top">
-            
-<header class="header-wrapper">
-
-    <div class="border-box header-content">
-        <div class="left flex-start border-box">
-            
-                <a class="logo-image border-box" href="/">
-                    <img src="/images/logo.svg">
-                </a>
-            
-            <a class="site-name border-box" href="/">
-               KIOCO
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KIOCO · kiocou 的开发笔记</title>
+  <meta name="description" content="写代码，也读代码。kiocou 记录自托管服务、桌面应用和开源项目的实践。">
+  <meta name="author" content="kiocou">
+  <link rel="canonical" href="https://kiocou.github.io/">
+  <link rel="icon" href="/images/kioco-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/kioco.css">
+  <script src="/js/kioco.js"></script>
+</head>
+<body class="ki-page">
+  <a class="ki-jump" href="#content">跳到正文</a>
+  <header class="ki-bar">
+  <div class="ki-head header-content">
+    <a href="/" class="ki-brand left" aria-label="KIOCO 首页"><img src="/images/kioco-mark.svg" alt="" width="36" height="36">KIOCO</a>
+    <nav class="ki-nav" aria-label="主导航">
+      <a aria-current="page" href="/">首页</a>
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+      <button class="ki-mode" type="button" aria-label="切换深色模式" aria-pressed="false" hidden>
+        <svg class="ki-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 14A9.4 9.4 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
+        <svg class="ki-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19m-14 0 1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+    </nav>
+  </div>
+  </header>
+  <main id="content" class="ki-wrap">
+<section class="ki-intro" aria-labelledby="intro">
+      <div class="ki-hello">
+        <h1 id="intro">你好，我是 <em>kiocou<svg viewBox="0 0 180 13" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10Q77 -2 176 7Q91 4 22 12" stroke="#eea149" stroke-width="3" stroke-linecap="round" fill="none"/></svg></em></h1>
+        <p>写代码，也读代码。<br>这里记录我折腾自托管服务、桌面应用和开源项目的过程。</p>
+        <div class="ki-links">
+          <a href="https://github.com/kiocou" class="ki-github"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.59.1.79-.25.79-.55v-2.15c-3.2.7-3.87-1.35-3.87-1.35-.51-1.33-1.27-1.68-1.27-1.68-1.05-.73.08-.71.08-.71 1.15.08 1.76 1.18 1.76 1.18 1.02 1.77 2.69 1.27 3.35.98.1-.75.4-1.27.73-1.56-2.56-.29-5.25-1.28-5.25-5.7 0-1.27.45-2.3 1.18-3.1-.13-.29-.51-1.47.12-3.05 0 0 .96-.31 3.16 1.19A11.2 11.2 0 0 1 12 6.22c.98 0 1.94.13 2.86.39 2.2-1.5 3.16-1.19 3.16-1.19.63 1.58.25 2.76.12 3.05.73.8 1.18 1.83 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.42.36.78 1.07.78 2.15v3.15c0 .31.2.66.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg> GitHub <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3H4m9 0v9"/></svg></a>
+          <a href="/about/">关于我 <svg aria-hidden="true" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h14m-6-5 6 5-6 5"/></svg></a>
+        </div>
+      </div>
+      <div class="ki-print">
+        <svg viewBox="0 0 412 272" class="ki-doodle" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 200c12 31 80 26 70-2-9-27-58 23-11 37 25 7 47-3 71-22" stroke-width="2" stroke-dasharray="5 7"/>
+          <path d="M75 71 54 56m40-3-5-21m-23 63-25-4" stroke-width="4"/>
+          <path d="m344 135 6 18 18 7-18 5-7 17-5-17-17-7 18-5Z" fill="#ffbe59" stroke-width="2.5"/>
+          <path d="M377 90v28m-13-14h27" stroke-width="3.2"/>
+          <path d="M350 207q-6 14-20 13 13 4 15 16 4-11 17-14-12-4-12-15Z" stroke-width="2.5"/>
+        </svg>
+        <div class="ki-snap"><img src="/images/kiocou.jpg" width="460" height="460" alt="kiocou 的纸袋小人头像" fetchpriority="high"></div>
+      </div>
+    </section>
+    <div class="ki-grid">
+      <section aria-labelledby="recent">
+        <div class="ki-headline">
+          <h2 id="recent">最近文章</h2>
+          <a href="/archives/">全部归档 <svg aria-hidden="true" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h14m-6-5 6 5-6 5"/></svg></a>
+        </div>
+        <div class="ki-posts">
+<article>
+            <a class="ki-post" href="/2026/12/13/ttv-mpv-interpolation/">
+              <img class="ki-thumb" src="/images/kioco-ttv.png" width="1024" height="634" alt="" loading="lazy">
+              <div>
+                <div class="ki-meta"><time datetime="2026-12-13">2026.12.13</time> · 光流补帧</div>
+                <h3>TTV 的 MPV 补帧开到 5X，怎么还是 60 帧？</h3>
+                <p>24 fps 的视频开 5X，为什么输出只有 60 fps？从 libmpv 交给显卡的两帧画面讲起，看 TTV 如何估计运动、合成中间帧，再按屏幕刷新率安排输出。</p>
+              </div>
             </a>
+          </article>
+<article>
+            <a class="ki-post" href="/2026/12/13/ttv-player/">
+              <img class="ki-thumb" src="/images/kioco-history.png" width="1440" height="920" alt="" loading="lazy">
+              <div>
+                <div class="ki-meta"><time datetime="2026-12-13">2026.12.13</time> · 桌面应用</div>
+                <h3>TTV 选了 MPV，怎么还在原来的窗口里播？</h3>
+                <p>从历史里点开第七集，和在首页滑到第七集，TTV 会做两个不同的决定。沿着 37 秒的观看记录，看看进度怎么跟着走。</p>
+              </div>
+            </a>
+          </article>
+<article>
+            <a class="ki-post" href="/2026/12/13/hexo-pages-workflow/">
+              <img class="ki-thumb" src="/images/kioco-before.jpg" width="1066" height="728" alt="">
+              <div>
+                <div class="ki-meta"><time datetime="2026-12-13">2026.12.13</time> · Hexo</div>
+                <h3>改 Hexo 博客，先弄清手里是源码还是成品</h3>
+                <p>从 KIOCO 的公开仓库拆解 Hexo 源码、静态成品和不该变动的旧链接。</p>
+              </div>
+            </a>
+          </article>
+<article>
+            <a class="ki-post" href="/2026/12/13/agnes-studio/">
+              <img class="ki-thumb" src="/images/kioco-agnes.png" width="2492" height="1364" alt="" loading="lazy">
+              <div>
+                <div class="ki-meta"><time datetime="2026-12-13">2026.12.13</time> · AI 创作</div>
+                <h3>Agnes 的视频都能放了，怎么还要点下载？</h3>
+                <p>从一条视频的两根进度条，聊到断点续传时那个刻意保留的 99%。</p>
+              </div>
+            </a>
+          </article>
+<article>
+            <a class="ki-post" href="/2026/12/13/media-workflow/">
+              <img class="ki-thumb" src="/images/kioco-aspect.png" width="1062" height="546" alt="" loading="lazy">
+              <div>
+                <div class="ki-meta"><time datetime="2026-12-13">2026.12.13</time> · 视频播放</div>
+                <h3>1080p 片源，4K 窗口，和消失的日期</h3>
+                <p>一段老录像，左下角刚好印着拍摄日期。拿它试试光鸭云盘 MPV 插件的 F5 菜单，就能看出换片源、改窗口和裁画面各自动了哪里。</p>
+              </div>
+            </a>
+          </article>
+<article>
+            <a class="ki-post" href="/2026/12/13/local-tools/">
+              <img class="ki-thumb" src="/images/kioco-ncode.png" width="1293" height="477" alt="" loading="lazy">
+              <div>
+                <div class="ki-meta"><time datetime="2026-12-13">2026.12.13</time> · 开发工具</div>
+                <h3>装的是 NCode，怎么还在读 .zcode？</h3>
+                <p>窗口可以并排打开，配置却可能读自同一个地方。沿着 NCode 的启动顺序，找找两条路径在哪里分岔。</p>
+              </div>
+            </a>
+          </article>
         </div>
-
-        <div class="right border-box">
-            <div class="pc border-box">
-                <ul class="menu-list border-box">
-                    
-                        
-                        <li class="menu-item flex-start border-box active">
-                            <a class="menu-text-color border-box" href="/">
-                                
-                                首页
-                                
-                            </a>
-                            
-                        </li>
-                    
-                        
-                        <li class="menu-item flex-start border-box">
-                            <a class="menu-text-color border-box" href="/archives">
-                                
-                                归档
-                                
-                            </a>
-                            
-                        </li>
-                    
-                        
-                        <li class="menu-item flex-start border-box">
-                            <a class="menu-text-color border-box" href="/about">
-                                
-                                关于
-                                
-                            </a>
-                            
-                        </li>
-                    
-                    
-                </ul>
-            </div>
-            <div class="mobile border-box flex-start">
-                
-                <div class="icon-item menu-bar">
-                    <div class="menu-bar-middle"></div>
-                </div>
-            </div>
-        </div>
+      </section>
+      <aside aria-labelledby="projects">
+        <div class="ki-headline"><h2 id="projects">项目选集</h2></div>
+        <a class="ki-project" href="https://github.com/kiocou/TTV-Short-Drama">
+          <svg aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2">
+            <g transform="rotate(-5 24 24)" stroke="#223a59">
+              <path fill="none" d="m16 4 7 8 8-8M14 37l-3 5m23-5 3 5"/>
+              <rect x="4" y="12" width="40" height="26" rx="6" fill="#91b9f6"/>
+              <rect x="8" y="16" width="25" height="18" rx="3.5" fill="#f8fbff"/>
+              <path fill="#ffc779" d="m18 21 7 4-7 4Z"/>
+              <path d="M38 20v1m0 5v1"/>
+            </g>
+          </svg>
+          <span><strong>TTV Short Drama <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3H4m9 0v9"/></svg></strong><small>在 Windows 和 macOS 上看短剧、漫画和动画。</small></span>
+        </a>
+        <a class="ki-project" href="https://github.com/kiocou/AgnesAI">
+          <svg aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" stroke="#223a59" stroke-width="2.15" stroke-linejoin="round" stroke-linecap="round">
+            <path d="m7 34 20-26 9 7-21 26-10 3Z" fill="#ffd58c"/>
+            <path d="m27 8 3-4q2-2 4 0l5 4q2 2 0 4l-3 3Z" fill="#ea8266"/>
+            <path d="m6 35 8 6-9 3Z" fill="#fff6de"/><path d="m15 31 13-16M9 6v13M3 12h12" fill="none"/>
+            <path d="M35 24q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10Z" fill="#ffd58c"/>
+          </svg>
+          <span><strong>Agnes AI Studio <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3H4m9 0v9"/></svg></strong><small>在本地运行的 AI 创作工作台。</small></span>
+        </a>
+        <a class="ki-more" href="https://github.com/kiocou?tab=repositories">更多 GitHub 仓库 <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3H4m9 0v9"/></svg></a>
+      </aside>
     </div>
-
-    <div class="header-drawer">
-        <ul class="drawer-menu-list border-box">
-            
-                
-                <li class="drawer-menu-item border-box not-sub-menu active">
-                    <label class="drawer-menu-label border-box">
-                        <a class="drawer-menu-text-color left-side flex-start border-box" href="/">
-                            
-                            首页
-                        </a>
-                        
-                    </label>
-                    
-                </li>
-            
-                
-                <li class="drawer-menu-item border-box not-sub-menu">
-                    <label class="drawer-menu-label border-box">
-                        <a class="drawer-menu-text-color left-side flex-start border-box" href="/archives">
-                            
-                            归档
-                        </a>
-                        
-                    </label>
-                    
-                </li>
-            
-                
-                <li class="drawer-menu-item border-box not-sub-menu">
-                    <label class="drawer-menu-label border-box">
-                        <a class="drawer-menu-text-color left-side flex-start border-box" href="/about">
-                            
-                            关于
-                        </a>
-                        
-                    </label>
-                    
-                </li>
-            
-        </ul>
-    </div>
-
-    <div class="window-mask"></div>
-
-</header>
-
-
-        </div>
-
-        <div class="page-main-content-middle border-box">
-
-            <div class="main-content border-box">
-                
-
-                    <div class="home-content-container fade-in-down-animation">
-    
-    <ul class="home-post-list border-box">
-        
-            <li class="home-post-item">
-
-                
-
-                <div class="home-post-item-bottom border-box">
-                    
-                    <h3 class="home-post-title border-box">
-                        <a href="/2026/05/19/wusic-self-hosted-music-platform/">
-                            Wusic：自托管开源音乐平台
-                        </a>
-                    </h3>
-
-                    <div class="home-post-content keep-markdown-body">
-                        
-                            📌 项目概述Wusic 是开源托管于 GitHub 的一个音乐服务相关项目，其目标是构建一个自托管的音乐服务器系统，包括后台服务、管理界面和播放器等组件。虽然目前该项目处于初期阶段且完善度不高，但它的架构设计和代码结构仍具有一定的参考价值。
-
-📎...
-                        
-                    </div>
-
-                    
-
-<div class="post-meta-info-container border-box home">
-    <div class="post-meta-info border-box">
-        
-            <span class="meta-info-item border-box">
-                <i class="icon fa-solid fa-history"></i>&nbsp;<span class="home-post-history"
-                                                                                data-updated="Tue May 19 2026 15:49:08 GMT+0800"
-                >2026-05-19 15:49:08</span>
-            </span>
-        
-
-        
-
-        
-
-        
-
-        
-        
-        
-        
-    </div>
-
-    
-        <a class="home-read-more" href="/2026/05/19/wusic-self-hosted-music-platform/">阅读全文&nbsp;<i class="icon fas fa-angle-right"></i></a>
-    
-</div>
-
-                </div>
-            </li>
-        
-            <li class="home-post-item">
-
-                
-
-                <div class="home-post-item-bottom border-box">
-                    
-                    <h3 class="home-post-title border-box">
-                        <a href="/2026/05/19/xalgorix-ai-security-testing-platform/">
-                            Xalgorix：开源自托管 AI 安全测试平台
-                        </a>
-                    </h3>
-
-                    <div class="home-post-content keep-markdown-body">
-                        
-                            📌 项目概述Xalgorix 是一个开源、自托管（self-hosted）的 AI 安全测试平台，旨在结合 大型语言模型（LLM） 与 传统安全测试工具，为授权的渗透测试与漏洞挖掘工作流提供一整套自主、自动化的解决方案。
-
-⚠️ 重要声明：本平台仅...
-                        
-                    </div>
-
-                    
-
-<div class="post-meta-info-container border-box home">
-    <div class="post-meta-info border-box">
-        
-            <span class="meta-info-item border-box">
-                <i class="icon fa-solid fa-history"></i>&nbsp;<span class="home-post-history"
-                                                                                data-updated="Tue May 19 2026 15:32:59 GMT+0800"
-                >2026-05-19 15:32:59</span>
-            </span>
-        
-
-        
-
-        
-
-        
-
-        
-        
-        
-        
-    </div>
-
-    
-        <a class="home-read-more" href="/2026/05/19/xalgorix-ai-security-testing-platform/">阅读全文&nbsp;<i class="icon fas fa-angle-right"></i></a>
-    
-</div>
-
-                </div>
-            </li>
-        
-            <li class="home-post-item">
-
-                
-
-                <div class="home-post-item-bottom border-box">
-                    
-                    <h3 class="home-post-title border-box">
-                        <a href="/2026/04/12/hello-world/">
-                            Hello World
-                        </a>
-                    </h3>
-
-                    <div class="home-post-content keep-markdown-body">
-                        
-                            Welcome to Hexo! This is your very first post. Check documentation for more info. If you get any problems when using Hexo, yo...
-                        
-                    </div>
-
-                    
-
-<div class="post-meta-info-container border-box home">
-    <div class="post-meta-info border-box">
-        
-            <span class="meta-info-item border-box">
-                <i class="icon fa-solid fa-history"></i>&nbsp;<span class="home-post-history"
-                                                                                data-updated="Sun Apr 12 2026 15:42:51 GMT+0800"
-                >2026-04-12 15:42:51</span>
-            </span>
-        
-
-        
-
-        
-
-        
-
-        
-        
-        
-        
-    </div>
-
-    
-        <a class="home-read-more" href="/2026/04/12/hello-world/">阅读全文&nbsp;<i class="icon fas fa-angle-right"></i></a>
-    
-</div>
-
-                </div>
-            </li>
-        
-    </ul>
-    
-
-
-
-</div>
-
-
-                
-            </div>
-        </div>
-
-        <div class="page-main-content-bottom border-box">
-            
-<footer class="footer border-box">
-    <div class="copyright-info info-item">
-    &copy;&nbsp;<span>2020</span>&nbsp;-&nbsp;2026
-    
-            &nbsp;<i class="fas fa-heart icon-animate"></i>&nbsp;&nbsp;<a href="/">kiocou</a>
-        
-    </div>
-
-    <div class="theme-info info-item">
-        由&nbsp;<a target="_blank" href="https://hexo.io">Hexo</a>&nbsp;驱动&nbsp;&&nbsp;主题&nbsp;<a class="keep-version" target="_blank" href="https://github.com/XPoet/hexo-theme-keep">Keep</a>
-    </div>
-
-    
-
-    
-
-    
-</footer>
-
-        </div>
-    </div>
-
-    <!-- post tools -->
-    
-
-    <!-- side tools -->
-    <div class="side-tools">
-        <div class="side-tools-container border-box side-tools-show-handle">
-    <ul class="side-tools-list side-tools-show-handle border-box">
-        <li class="tools-item tool-font-adjust-plus flex-center">
-            <i class="fas fa-search-plus"></i>
-        </li>
-
-        <li class="tools-item tool-font-adjust-minus flex-center">
-            <i class="fas fa-search-minus"></i>
-        </li>
-
-        <!-- toggle mode -->
-        
-            <li class="tools-item tool-toggle-theme-mode flex-center">
-                <i class="fas fa-moon"></i>
-            </li>
-        
-
-        <!-- rss -->
-        
-
-        <!-- to bottom -->
-        <li class="tools-item tool-scroll-to-bottom flex-center">
-            <i class="fas fa-arrow-down"></i>
-        </li>
-    </ul>
-
-    <ul class="exposed-tools-list border-box">
-        
-
-        
-
-        <li class="tools-item tool-toggle-show flex-center">
-            <i class="fas fa-cog fa-spin"></i>
-        </li>
-
-        <li class="tools-item tool-scroll-to-top flex-center show-arrow">
-            <i class="arrow fas fa-arrow-up"></i>
-            <span class="percent"></span>
-        </li>
-    </ul>
-</div>
-
-    </div>
-
-    <!-- image mask -->
-    <div class="zoom-in-image-mask">
-    <img class="zoom-in-image">
-</div>
-
-
-    <!-- local search -->
-    
-
-    <!-- tablet toc -->
-    
-</main>
-
-
-
-
-
-
-<!-- common js -->
-
-<script src="/js/utils.js"></script>
-
-<script src="/js/header-shrink.js"></script>
-
-<script src="/js/back2top.js"></script>
-
-<script src="/js/toggle-theme.js"></script>
-
-<script src="/js/code-block.js"></script>
-
-<script src="/js/main.js"></script>
-
-<script src="/js/libs/anime.min.js"></script>
-
-
-<!-- local search -->
-
-
-<!-- lazyload -->
-
-
-<div class="">
-    <!-- home page -->
-    
-        
-<script src="/js/page/home-page.js"></script>
-
-    
-
-    <!-- post page -->
-    
-
-    <!-- categories page -->
-    
-
-    <!-- links page -->
-    
-
-    <!-- photos page -->
-    
-
-    <!-- tools page -->
-    
-</div>
-
-<!-- mermaid -->
-
-
-<!-- pjax -->
-
-
-
-    
-        
-    
-        
-            
-<script class="custom-inject-js" src="/js/libs/lanyard-first-screen.js" data-pjax></script>
-
-        
-    
-        
-            
-<script class="custom-inject-js" src="/js/prism-background.js" data-pjax></script>
-
-        
-    
-        
-            
-<script class="custom-inject-js" src="/js/glass-surface.js" data-pjax></script>
-
-        
-    
-
+  </main>
+  <footer class="ki-foot ki-wrap">
+    <span>© 2020–2026 <a href="/">kiocou</a></span>
+    <span><a href="https://hexo.io/">Hexo</a> · <a href="https://github.com/XPoet/hexo-theme-keep">Keep</a></span>
+  </footer>
 </body>
 </html>

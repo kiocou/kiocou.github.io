@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>装的是 NCode，怎么还在读 .zcode？ | KIOCO</title>
+  <meta name="description" content="窗口可以并排打开，配置却可能读自同一个地方。沿着 NCode 的启动顺序，找找两条路径在哪里分岔。">
+  <meta name="author" content="kiocou">
+  <link rel="canonical" href="https://kiocou.github.io/2026/12/13/local-tools/">
+  <link rel="icon" href="/images/kioco-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/kioco.css">
+  <script src="/js/kioco.js"></script>
+</head>
+<body class="ki-page">
+  <a class="ki-jump" href="#content">跳到正文</a>
+  <header class="ki-bar">
+  <div class="ki-head header-content">
+    <a href="/" class="ki-brand left" aria-label="KIOCO 首页"><img src="/images/kioco-mark.svg" alt="" width="36" height="36">KIOCO</a>
+    <nav class="ki-nav" aria-label="主导航">
+      <a href="/">首页</a>
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+      <button class="ki-mode" type="button" aria-label="切换深色模式" aria-pressed="false" hidden>
+        <svg class="ki-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 14A9.4 9.4 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
+        <svg class="ki-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19m-14 0 1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+    </nav>
+  </div>
+  </header>
+  <main id="content" class="ki-wrap">
+    <article class="ki-story">
+      <a class="ki-kicker" href="/archives/">← 全部文章</a>
+      <h1>装的是 NCode，怎么还在读 .zcode？</h1>
+      <div class="ki-byline">
+        <img src="/images/kiocou.jpg" alt="" width="39" height="39">
+        <a href="/about/">kiocou</a> · <time datetime="2026-12-13">2026-12-13</time> · <a href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a>
+      </div>
+      <div class="ki-prose">
+<p>仓库叫 Lyncode，点进去看，页头写着 NCode。再往下翻几行，命令又叫 <code>zcode</code>。光是给这篇文章起标题，就得先把三个名字捋一遍。</p>
+<figure class="ki-figure"><img src="/images/kioco-ncode.png" loading="lazy" width="1293" height="477" alt="NCode 仓库 README 的兼容说明，列出了继续沿用的 ZCode 命令和目录名"><figcaption>NCode 仓库 README 的兼容说明，列出了继续沿用的 ZCode 命令和目录名。<a href="https://github.com/kiocou/Lyncode/blob/921368b63184c932e526b92cd1750313ac2560aa/README.md#L11-L20">查看来源</a></figcaption></figure>
+<p><a href="https://github.com/kiocou/Lyncode/blob/921368b63184c932e526b92cd1750313ac2560aa/README.md#L11-L20">NCode 的兼容说明</a>说得很直白：它基于 ZCode 做了些减法，收起分享、社区等入口，原来的命令、环境变量、数据目录和链接协议都留着。最后还有一句「NCode 不迁移既有 ZCode 数据」。</p>
+<p>这句话很容易读成「它不会碰我原来的配置」。其实，两套程序要用同一份配置，连复制都省了。</p>
+<h2>两扇窗口，几份设置？</h2>
+<p>拿 Windows 举例。在没有额外指定路径的情况下，按<a href="https://github.com/kiocou/Lyncode/blob/921368b63184c932e526b92cd1750313ac2560aa/packages/desktop/src/main/desktopRuntimeEnv.ts#L45-L78">桌面端这几行代码</a>把路径拼出来，会得到这样三个目录：</p>
+<pre><code class="language-text">%APPDATA%\ZCode
+%APPDATA%\ZCode Preview
+%APPDATA%\ZCode Dev
+</code></pre>
+<p>分别对应正式版、预览版和开发版。每个目录下还有自己的 <code>session</code> 子目录，放着 <a href="https://www.electronjs.org/docs/latest/api/app#appgetpathname">Electron 的会话数据</a>，比如网页缓存和 Cookie。乍一看，分得挺干净。</p>
+<p>给这三个名字留出区别，还有个很实在的理由。源码注释里记着一种让自动化测试很难下手的场面：电脑上已经开着正式版，测试脚本又拉起一个同名、同数据目录的程序。单实例锁一生效，原来的窗口被切到前台，测试工具却等不到自己要接管的新进程。</p>
+<p>能让两个窗口各开各的，解决了测试的一个麻烦。接下来再问一句：它们从哪儿知道业务数据放在哪个盘？</p>
+<h2>那个更早读到的文件</h2>
+<p>把<a href="https://github.com/kiocou/Lyncode/blob/921368b63184c932e526b92cd1750313ac2560aa/packages/desktop/src/main/index.ts#L1-L8">主进程入口</a>拉到最上面，第三行就引入了启动时读取数据目录的模块。它找的文件是：</p>
+<pre><code class="language-text">~/.zcode/v2/setting.json
+</code></pre>
+<p>这条路径里既没有 Preview，也没有 Dev。开头的 <code>~</code> 指的是 Node 从系统取到的用户主目录。<a href="https://github.com/kiocou/Lyncode/blob/921368b63184c932e526b92cd1750313ac2560aa/packages/desktop/src/main/desktopDataBaseDirBootstrap.ts#L6-L47">读取逻辑</a>只挑出一个字段 <code>dataBaseDir</code>，去掉首尾空白，拿到非空字符串就尽早设好数据根目录。</p>
+<p>文件不存在、JSON 没能解析，或者这个字段只填了空格，启动时这一步都会略过自定义目录。光看程序能正常打开，判断不出它有没有读到预期的路径。</p>
+<p>为什么急在这几行？假如你把数据挪到了 D 盘，日志模块却抢先按默认位置在 C 盘建好了目录，程序运行到一半才知道该去 D 盘。下回排查崩溃，两个盘里都有日志，还得先找哪份是今天的。</p>
+<p>也正因为读得早，光改 <code>ZCODE_DESKTOP_HOME_DIR</code> 还不够。<a href="https://github.com/kiocou/Lyncode/blob/921368b63184c932e526b92cd1750313ac2560aa/packages/desktop/src/main/index.ts#L257-L269">给 Electron 设置 home</a>是后面的事。前面那次读取用的是 Node 的 <code>homedir()</code>，不会倒回去重读。</p>
+<p>如果只是想试试精简后的界面，又不想动日常环境，我会用单独的系统用户，开一个空项目，不把原来的配置目录拷过去。至于要不要把残留的 <code>zcode</code> 一律改成 <code>ncode</code>？至少这个目录名，我会留到想好「老用户第一次打开，到底该读哪份设置」那天再改。</p>
+      </div>
+      <div class="ki-topic-links"><a href="/tags/NCode/"># NCode</a> <a href="/tags/Electron/"># Electron</a> <a href="/tags/TypeScript/"># TypeScript</a></div>
+      <nav class="ki-next" aria-label="相邻文章"><a class="ki-newer" href="/2026/12/13/media-workflow/"><span>上一篇</span>1080p 片源，4K 窗口，和消失的日期</a><a class="ki-older" href="/2026/05/19/wusic-self-hosted-music-platform/"><span>下一篇</span>Wusic：自托管开源音乐平台</a></nav>
+    </article>
+  </main>
+  <footer class="ki-foot ki-wrap">
+    <span>© 2020–2026 <a href="/">kiocou</a></span>
+    <span><a href="https://hexo.io/">Hexo</a> · <a href="https://github.com/XPoet/hexo-theme-keep">Keep</a></span>
+  </footer>
+</body>
+</html>
